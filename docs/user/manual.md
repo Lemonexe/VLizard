@@ -1,4 +1,4 @@
-# VLizard user manual
+# User manual
 
 Welcome to the user manual for VLizard, a VLE wizard. 🧙‍♂️⚗🦎
 
@@ -6,14 +6,6 @@ This document will quickly guide you through the process of using VLizard app fo
 Both isobaric and isothermal VLE data are supported, though some features are only for isobaric data.  
 It does not cover all advanced features, but should be enough to get you started.  
 Please refer to other pages for advice on tests of thermodynamic consistency.
-
-### Other documentation pages
-- [Quick overview of tests](tests.md)
-- [Theoretical background on tests](test_theory.md)
-- [Vapor pressure models](ps_models.md)
-- [VLE models](VLE_models.md)
-- [Literary references](../references.md)
-- [Bug tracking](bug_tracking.md)
 
 ### Content
 1. [First navigation](#first-navigation)
@@ -121,13 +113,13 @@ If nothing helps, please report the bug 🐛 [using this contact](bug_tracking.m
   - This means that a specific procedure failed, but you can still do other things. 
   - Please check if the error appears only for particular data.
     - If so, check the data for mistakes in format.
-    - If there is no visible mistake, send the data along with bug report.
+    - If there is no visible mistake, please send the data along with the bug report, if they are not sensitive.
   - Please note that for Fitting, some failures are normal! Optimization simply does not always converge.
     - Try different initial params, or select different portion of your data.
 - If you encounter an error covering the whole screen (toolbar not visible), the app is unfortunately unusable
   - `ctrl+R` refreshes the UI without having to restart whole app. 
   - But restart will be necessary for this error screen: `Lost connection to the Core server!`
-- `F12` will display the app console. I'd like to ask you to copy any error you see there, and please send it along with a bug report. 
+- `F12` will display the app console. In case there is a visible error, I'd be glad if you copied any error you see there, and sent it along with a bug report. 
 
 In any case, please keep in mind this a free open-source project.
 I am doing my best to make it functional and user-friendly, but it may not always be perfect.

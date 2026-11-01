@@ -20,4 +20,4 @@ The project is a monorepo consisting of two parts, see their docs for setup, run
 
 Prefer listening over reading documentation? No problem, [here's a 3 minute technical overview](https://drive.google.com/file/d/1BY5ER9d8al4iYIa0OSvPQxuiorSwq9Jj/view?usp=sharing) showcasing VLizard from tech perspective.  
 Conventions upheld across this repo are summarized [here](docs/conventions.md).  
-Credits for literature & software resources are summarized [here](docs/references.md).
+Credits for literature & software resources are summarized [here](docs/user/references.md).

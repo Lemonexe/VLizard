@@ -1,7 +1,5 @@
 # Overview of thermodynamic consistency tests
 
-[Back to User manual](manual.md)
-
 VLizard offers a wide range of tests for checking the thermodynamic consistency of your experimental VLE data (both isobaric and isothermal).
 This is not to be confused with generic _statistical analysis_, which is provided by many other software tools,
 while thermodynamic consistency examines compliance of experimental data with fundamental laws of thermodynamics.
@@ -11,7 +9,7 @@ That means there can be no single test to guarantee the correctness of your data
 
 This document covers only practical aspects of individual tests.
 Theory is briefly explained in [Theoretical background](test_theory.md) document.
-Alternatively, see [all literary sources](../references.md) for VLizard.
+Alternatively, see [all literary sources](references.md) for VLizard.
 
 ## Which test to choose?
 

@@ -1,0 +1,18 @@
+{
+  "name": "vlizard-docs",
+  "private": true,
+  "type": "module",
+  "homepage": "https://lemonexe.github.io/VLizard",
+  "description": "Github Pages Documentation for VLizard.",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "engines": {
+    "npm": ">=12.0.0",
+    "node": ">=26"
+  },
+  "dependencies": {
+    "github-slugger": "2.0.0",
+    "markdown-it": "15.0.3"
+  }
+}

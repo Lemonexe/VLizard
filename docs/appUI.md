@@ -13,7 +13,7 @@ The installed app runs python backend silently as a child process.
 ⚠ All commands shall be run in `appUI` directory!
 ```
 cd appUI
-nvm i # or manually install nodeJS version as per the file .nvmrc
+nvm i && nvm use # or manually install nodeJS version as per the file .nvmrc
 npm i
 ```
 

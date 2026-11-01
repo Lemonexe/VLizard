@@ -1,12 +1,10 @@
 # Theoretical background for thermodynamic consistency tests
 
-[Back to User manual](manual.md)
-
 This is just quick reference for the theoretical background of testing procedures.
 See [Overview](tests.md) document for practical aspects of the tests.
 For more detailed theoretical explanation, please refer to literature, such as a comprehensive
 [2017 review by J. Wisniak et al.](https://doi.org/10.1016/j.jct.2016.10.038)
-Alternatively, see [all literary sources](../references.md) for VLizard.
+Alternatively, see [all literary sources](references.md) for VLizard.
 
 ## Basis
 

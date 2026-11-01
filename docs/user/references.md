@@ -1,13 +1,3 @@
-## Software resources
-
-- Python packages in [pyproject.toml](../appPy/pyproject.toml) and [uv.lock](../appPy/uv.lock)
-- npm packages in [package.json](../appUI/package.json)
-- [Open Sans font](https://fonts.google.com/specimen/Open+Sans)
-- Cool [custom icon](../appUI/public/icon.png) generated using [Stable Diffusion](https://stablediffusionweb.com/) and [Pixel It](https://giventofly.github.io/pixelit/)
-- template [vite-electron-builder](https://github.com/cawa-93/vite-electron-builder/)
-(excerpts are used)
-- using [Citation File Format](https://citation-file-format.github.io)
-
 ## Literary references
 
 Following literature sources were used for creation of this software:
@@ -28,3 +18,13 @@ Following literature sources were used for creation of this software:
   - Antoine params for EtOH, H2O: [Aspen Plus v14.5](https://www.aspentech.com/products/engineering/aspen-plus)
 
 \* _Note: the specific form of the equation adheres to [Aspen Plus](https://www.aspentech.com/products/engineering/aspen-plus) documentation_
+
+## Software resources
+
+- Python packages in [pyproject.toml](../../appPy/pyproject.toml), specifics in [uv.lock](../../appPy/uv.lock)
+- npm packages in [package.json](https://github.com/Lemonexe/VLizard/blob/master/appUI/package.json)
+- npm packages for the github pages lifecycle script [package.json](https://github.com/Lemonexe/VLizard/blob/master/docs/site/package.json)
+- [Open Sans font](https://fonts.google.com/specimen/Open+Sans)
+- [Icon](../../appUI/public/icon.png) generated using [Stable Diffusion](https://stablediffusionweb.com/) and [Pixel It](https://giventofly.github.io/pixelit/)
+- Excerpts used from the wonderful template [vite-electron-builder](https://github.com/cawa-93/vite-electron-builder/)
+- Using [Citation File Format](https://citation-file-format.github.io)

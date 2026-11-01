@@ -1,7 +1,5 @@
 # Vapor pressure models
 
-[Back to User manual](manual.md)
-
 Functions of $p=\mathrm{f}(T)$  
 where $p$ is vapor pressure [kPa] and $T$ is temperature [K].
 
