@@ -9,8 +9,8 @@ Also includes a novel testing procedure called "gamma offset test", which is des
 
 👉 See **[latest release for download](https://github.com/Lemonexe/VLizard/releases)** to get started.  
 👀 Looking around, but don't feel like installing? [Here's a 4 minute demo](https://drive.google.com/file/d/163lrDuwMCAOp17j-C7b1wqYMJAO6IwCD/view?usp=sharing) to showcase the program.  
-🎓 **User manual** can be found **[here](docs/user/manual.md)**.  
-🐛 Encountered a bug? Please report it [here](docs/user/bug_tracking.md), as well as any other feedback.
+🎓 **User manual** can be found **[here](https://lemonexe.github.io/VLizard/)**.\
+🐛 Encountered a bug? Please report it [here](https://lemonexe.github.io/VLizard/bug_tracking.html), as well as any other feedback.
 
 ## Development
 
@@ -20,4 +20,4 @@ The project is a monorepo consisting of two parts, see their docs for setup, run
 
 Prefer listening over reading documentation? No problem, [here's a 3 minute technical overview](https://drive.google.com/file/d/1BY5ER9d8al4iYIa0OSvPQxuiorSwq9Jj/view?usp=sharing) showcasing VLizard from tech perspective.  
 Conventions upheld across this repo are summarized [here](docs/conventions.md).  
-Credits for literature & software resources are summarized [here](docs/user/references.md).
+Credits for literature & software resources are summarized [here](https://lemonexe.github.io/VLizard/references.html).

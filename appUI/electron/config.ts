@@ -1,1 +1,1 @@
-export const allowedOrigins = new Set(['https://github.com', 'https://doi.org']);
+export const allowedOrigins = new Set(['https://github.com', 'https://lemonexe.github.io', 'https://doi.org']);
