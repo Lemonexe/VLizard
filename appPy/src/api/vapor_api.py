@@ -1,10 +1,10 @@
-from flask import Blueprint, request
-from werkzeug.exceptions import BadRequest
+from flask import Blueprint
 from src.TD.Vapor import Vapor
 from src.plot.Vapor_plot import Vapor_plot
 from src.utils.compounds import get_compound_names, get_preferred_vapor_model, amend_model_table, delete_compound
 from src.TD.vapor_models.supported_models import supported_models
-from .helpers.schema_validation import unpack_request_schema
+from .helpers.schema_validation import parse_request_body
+from .request_models import CompoundRequest, VaporModelRequest, VaporQueryRequest, UpdateVaporModelRequest
 
 vapor_blueprint = Blueprint('Vapor', __name__, url_prefix='/vapor')
 
@@ -40,10 +40,8 @@ def get_vapor_model_definitions_api():
 @vapor_blueprint.post('/analysis')
 def vapor_analysis_api():
     """Return result of vapor pressure analysis for given compound."""
-    schema = {'compound': True}
-    params = unpack_request_schema(request, schema)
-    compound = params['compound']
-    vapor = Vapor_plot(compound)
+    body = parse_request_body(CompoundRequest)
+    vapor = Vapor_plot(body.compound)
     payload = vapor.serialize()
     payload['plot'] = vapor.plot(mode='svg')
     return payload
@@ -52,28 +50,24 @@ def vapor_analysis_api():
 @vapor_blueprint.post('/query')
 def vapor_query_api():
     """Return result of quick query for a vapor pressure point for given compound."""
-    schema = {'compound': True, 'T': False, 'p': False}
-    params = unpack_request_schema(request, schema)
-    compound, T, p = params['compound'], params.get('T'), params.get('p')
-    vapor = Vapor(compound)
+    body = parse_request_body(VaporQueryRequest)
+    T, p = body.T, body.p
+    vapor = Vapor(body.compound)
     if T: return {'T': T, 'p': vapor.ps_fun(T)}
-    if p: return {'T': vapor.get_T_boil(p), 'p': p}
-    raise BadRequest('Either T or p must be provided.')
+    return {'T': vapor.get_T_boil(p), 'p': p}
 
 
 @vapor_blueprint.put('')
 def amend_table_api():
     """Amend vapor pressure model table with given data."""
-    schema = {'model_name': True, 'compound': True, 'T_min': True, 'T_max': True, 'nparams': True}
-    params = unpack_request_schema(request, schema)
-    amend_model_table(*params.values())
+    body = parse_request_body(UpdateVaporModelRequest)
+    amend_model_table(body.model_name, body.compound, body.T_min, body.T_max, body.nparams)
     return "OK"
 
 
 @vapor_blueprint.delete('')
 def delete_compound_api():
     """Delete compound from vapor pressure model table."""
-    schema = {'model_name': True, 'compound': True}
-    params = unpack_request_schema(request, schema)
-    delete_compound(*params.values())
+    body = parse_request_body(VaporModelRequest)
+    delete_compound(body.model_name, body.compound)
     return "OK"

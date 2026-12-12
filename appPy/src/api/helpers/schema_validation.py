@@ -1,20 +1,39 @@
+from typing import TypeVar
+from flask import request
+from pydantic import BaseModel, ConfigDict, ValidationError
 from werkzeug.exceptions import BadRequest
 
 
-def unpack_request_schema(request, schema):
-    """
-    Unpacks params from Flask request using simple validation schema.
+class RequestBody(BaseModel):
+    """Base model for JSON request bodies."""
 
-    request (Flask request): expected to bear json payload with paramKeys
-    schema (dict of {str: bool}): for each paramKey bears if True param is mandatory, if False it's optional
-    return (dict of {str: unknown}): for each paramKey bears extracted param value, or None if optional param not in payload
-    """
-    for key in request.json.keys():
-        if key not in schema: raise BadRequest(f'Unexpected parameter {key}')
+    model_config = ConfigDict(strict=True, extra='forbid', allow_inf_nan=False)
 
-    def get_or_throw(queried_key, is_mandatory):
-        param = request.json.get(queried_key)
-        if is_mandatory and param is None: raise BadRequest(f'Missing mandatory parameter {queried_key}')
-        return param
 
-    return {key: get_or_throw(key, is_mandatory) for key, is_mandatory in schema.items()}
+class RequestValidationError(BadRequest):
+    """The JSON body failed request validation."""
+
+
+Body = TypeVar('Body', bound=RequestBody)
+
+
+def parse_request_body(schema: type[Body]) -> Body:
+    """Parse and validate the current request's JSON body."""
+    data = request.get_json()
+    try:
+        return schema.model_validate(data)
+    except ValidationError as exc:
+        details = exc.errors(include_url=False, include_context=False, include_input=False)
+        messages = [_format_error(detail) for detail in details[:3]]
+        if len(details) > len(messages):
+            messages.append(f'{len(details) - len(messages)} more validation errors.')
+        raise RequestValidationError(' '.join(messages)) from exc
+
+
+def _format_error(detail):
+    if detail['type'] == 'model_type':
+        return 'Request body must be a JSON object.'
+
+    field = ''.join(f'[{part}]' if isinstance(part, int) else f'.{part}' for part in detail['loc']).removeprefix('.')
+    message = detail['msg'].removeprefix('Value error, ').rstrip('.')
+    return f'{field} — {message}.' if field else f'{message}.'

@@ -1,9 +1,10 @@
-from flask import Blueprint, request
+from flask import Blueprint
 from src.plot.Fit_VLE_plot import Fit_VLE_plot
 from src.plot.Fit_Vapor_plot import Fit_Vapor_plot
 from src.plot.VLE_Tabulation_plot import VLE_Tabulation_plot
 from src.fit.persist_fit import get_all_persisted_fits, persist_fit, delete_persisted_fit, get_persisted_fit_with_model
-from .helpers.schema_validation import unpack_request_schema
+from .helpers.schema_validation import parse_request_body
+from .request_models import VLEFitRequest, VaporFitRequest, VLEModelRequest, TabulateVLEFitRequest
 
 fit_blueprint = Blueprint('Fit', __name__, url_prefix='/fit')
 
@@ -17,22 +18,12 @@ def get_VLE_fits_api():
 @fit_blueprint.post('/vle')
 def fit_VLE_api():
     """Fit VLE data with a thermodynamic model, and return the regression analysis."""
-    param_schema = {
-        'compound1': True,
-        'compound2': True,
-        'model_name': True,
-        'datasets': True,
-        'nparams0': False,
-        'const_param_names': False,
-        'skip_optimization': False
-    }
-
-    params = unpack_request_schema(request, param_schema)
-    skip_optimization = params.pop('skip_optimization')  # do not pass that to Fit
+    body = parse_request_body(VLEFitRequest)
 
     # perform fit, persist, enumerate
-    fit = Fit_VLE_plot(*params.values())
-    if not skip_optimization: fit.optimize()
+    fit = Fit_VLE_plot(body.compound1, body.compound2, body.model_name, body.datasets, body.nparams0,
+                       body.const_param_names)
+    if not body.skip_optimization: fit.optimize()
     persist_fit(fit)
     fit.tabulate()
     payload = fit.serialize()
@@ -53,16 +44,9 @@ def fit_VLE_api():
 
 @fit_blueprint.post('/vapor')
 def fit_Vapor_api():
-    params_schema = {
-        'compound': True,
-        'model_name': True,
-        'p_data': True,
-        'T_data': True,
-        'nparams0': False,
-    }
-    params = unpack_request_schema(request, params_schema)
+    body = parse_request_body(VaporFitRequest)
 
-    fit = Fit_Vapor_plot(*params.values())
+    fit = Fit_Vapor_plot(body.compound, body.model_name, body.p_data, body.T_data, body.nparams0)
     fit.optimize_p()
     fit.optimize_T_p()
     payload = fit.serialize()
@@ -75,25 +59,21 @@ def fit_Vapor_api():
 @fit_blueprint.delete('/vle')
 def delete_VLE_fit_api():
     """Delete a specific persisted fit."""
-    schema = {'compound1': True, 'compound2': True, 'model_name': True}
-    params = unpack_request_schema(request, schema)
-    delete_persisted_fit(*params.values())
+    body = parse_request_body(VLEModelRequest)
+    delete_persisted_fit(body.compound1, body.compound2, body.model_name)
     return "OK"
 
 
 @fit_blueprint.post('/vle/tabulate')
 def fit_VLE_tabulate_api():
     """Tabulate existing VLE fitting at given pressure."""
-    param_schema = {'compound1': True, 'compound2': True, 'model_name': True, 'p_spec': False, 'T_spec': False}
-    params = unpack_request_schema(request, param_schema)
+    body = parse_request_body(TabulateVLEFitRequest)
 
-    comp1 = params['compound1']
-    comp2 = params['compound2']
-    pfit, model = get_persisted_fit_with_model(comp1, comp2, params['model_name'])
+    pfit, model = get_persisted_fit_with_model(body.compound1, body.compound2, body.model_name)
     nparams = pfit['results']['nparams']
     model_params = [nparams[key] for key in model.param_names]
 
-    tab = VLE_Tabulation_plot(model, model_params, comp1, comp2, params['p_spec'], params['T_spec'], None)
+    tab = VLE_Tabulation_plot(model, model_params, body.compound1, body.compound2, body.p_spec, body.T_spec, None)
     tab.keys_to_serialize.extend(['p', 'T', 'x_1', 'y_1', 'gamma_1', 'gamma_2'])
     payload = tab.serialize()
     payload['xy_plot'] = tab.plot_xy(mode='svg')

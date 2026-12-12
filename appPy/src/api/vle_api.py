@@ -1,11 +1,12 @@
-from flask import Blueprint, request
+from flask import Blueprint
 from werkzeug.exceptions import NotFound
 from src.plot.VLE_plot import VLE_plot
 from src.utils.systems import get_all_system_dir_names, parse_system_dir_name, delete_system
 from src.utils.datasets import get_all_dataset_names, get_dataset_VLE_data, upsert_dataset, delete_dataset
 from src.TD.VLE_models.supported_models import supported_models
 from src.utils.Result import cast_to_jsonable_recursive
-from .helpers.schema_validation import unpack_request_schema
+from .helpers.schema_validation import parse_request_body
+from .request_models import DatasetRequest, DeleteVLERequest, UpsertVLERequest
 
 vle_blueprint = Blueprint('VLE', __name__, url_prefix='/vle')
 
@@ -40,9 +41,8 @@ def get_VLE_model_definitions_api():
 @vle_blueprint.post('/analysis')
 def vle_analysis_api():
     """Create or update a dataset of a VLE system, create system if not exists."""
-    schema = {'compound1': True, 'compound2': True, 'dataset': True}
-    params = unpack_request_schema(request, schema)
-    vle = VLE_plot(*params.values())
+    body = parse_request_body(DatasetRequest)
+    vle = VLE_plot(body.compound1, body.compound2, body.dataset)
     payload = vle.serialize()
     payload['plot_xy'] = vle.plot_xy(mode='svg')
     if vle.is_isobaric:
@@ -56,22 +56,20 @@ def vle_analysis_api():
 @vle_blueprint.post('')
 def upsert_vle_api():
     """Create or update a dataset of a VLE system, create system if not exists."""
-    schema = {'compound1': True, 'compound2': True, 'dataset': True, 'p': True, 'T': True, 'x_1': True, 'y_1': True}
-    params = unpack_request_schema(request, schema)
-    upsert_dataset(*params.values())
+    body = parse_request_body(UpsertVLERequest)
+    upsert_dataset(body.compound1, body.compound2, body.dataset, body.p, body.T, body.x_1, body.y_1)
     return "OK"
 
 
 @vle_blueprint.delete('')
 def delete_vle_api():
     """Delete specified datasets of a VLE system, or the whole system if not specified."""
-    schema = {'compound1': True, 'compound2': True, 'dataset': False}
-    params = unpack_request_schema(request, schema)
+    body = parse_request_body(DeleteVLERequest)
     try:
-        if not params['dataset']:
-            delete_system(params['compound1'], params['compound2'])
+        if body.dataset is None:
+            delete_system(body.compound1, body.compound2)
         else:
-            delete_dataset(*params.values())
+            delete_dataset(body.compound1, body.compound2, body.dataset)
     except FileNotFoundError as exc:
         raise NotFound from exc
     return "OK"
