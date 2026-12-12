@@ -22,6 +22,8 @@ npm i
 2. `npm start` (runs electron dev app using vite dev server)
 
 ## Development
+Run `npm run validate` for TypeScript, the Prettier check, ESLint, and Vitest in sequence. The Playwright workflow runs separately.
+
 Unit tests: `npm run test`  
 Typecheck: `npm run tsc`  
 ESLint: `npm run lint`  

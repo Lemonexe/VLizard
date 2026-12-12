@@ -31,6 +31,7 @@ uv run task dev       # hot reload, port 37137
 uv run task test      # pytest
 uv run task lint      # pylint
 uv run task prettier  # YAPF; rewrites src/ and cli/
+uv run task validate  # YAPF check, pylint, and pytest
 ```
 
 Use `uv run task start` for the production server. Build the backend executable
@@ -62,9 +63,10 @@ npm run test          # Vitest, single run
 npm run prettier      # rewrites source and Electron files
 ```
 
-`npm run validate` runs typechecking, formatting, ESLint with fixes, and tests;
-it modifies files. Review those changes. `npm run build` builds the desktop
-installer after the backend executable has been built.
+`npm run validate` runs typechecking, formatting checks, ESLint, and Vitest in
+sequence without rewriting source files. Run the Playwright workflow with
+`npm run test:e2e`. `npm run build` builds the desktop installer after the
+backend executable is built.
 
 For changes spanning the API, update both Python responses and TypeScript API
 types/callers. Validate each affected environment with the commands above.

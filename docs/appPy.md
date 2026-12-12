@@ -50,6 +50,8 @@ CRUD controllers operate on `.tsv` files, which store user input data.
 Analyses are run via `POST` endpoints, which return json and also persist it in `.json` files as cache.
 
 ## Development
+Run `uv run --locked task validate` for the YAPF formatting check, pylint, and pytest in sequence. The formatting check reports changes without writing them.
+
 Run the unit and Flask endpoint tests with `uv run task test`. Pytest sets up a temporary backend directory before importing the application.\
 Pylint: `uv run task lint`\
 Prettier: `uv run task prettier`

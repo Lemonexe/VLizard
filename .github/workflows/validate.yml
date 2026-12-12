@@ -1,0 +1,112 @@
+name: Validate code
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Python backend
+    runs-on: ubuntu-latest
+    outputs:
+      backend_changed: ${{ steps.changes.outputs.appPy }}
+      frontend_changed: ${{ steps.changes.outputs.appUI }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check for project changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Pull requests test a merge commit, so compare it with the event's base commit.
+          # Manual runs and pushes without an available previous commit validate both projects.
+          for project in appPy appUI; do
+            changed=true
+            if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+              files=$(git diff --name-only "$BASE_SHA" HEAD -- "$project/")
+              if [[ -z "$files" ]]; then
+                changed=false
+              fi
+            fi
+            printf '%s=%s\n' "$project" "$changed" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Set up uv
+        if: steps.changes.outputs.appPy == 'true'
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with: &uv_options
+          version: latest-known
+          require-checksums: true
+
+      - name: Validate backend
+        if: steps.changes.outputs.appPy == 'true'
+        working-directory: appPy
+        run: uv run --locked task validate
+
+  frontend:
+    name: TypeScript frontend
+    runs-on: ubuntu-latest
+    needs: backend
+    if: ${{ !cancelled() && needs.backend.outputs.frontend_changed == 'true' }}
+    defaults:
+      run:
+        working-directory: appUI
+    steps:
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &setup_node
+        name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: appUI/.nvmrc
+          cache: npm
+          cache-dependency-path: appUI/package-lock.json
+
+      - &install_frontend
+        name: Install frontend dependencies
+        run: npm ci
+
+      - name: Validate frontend
+        run: npm run validate
+
+  e2e:
+    name: Playwright end-to-end
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: ${{ !cancelled() && (needs.backend.outputs.backend_changed == 'true' || needs.backend.outputs.frontend_changed == 'true') }}
+    defaults:
+      run:
+        working-directory: appUI
+    steps:
+      - *checkout
+      - *setup_node
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with: *uv_options
+
+      - name: Install backend dependencies
+        working-directory: appPy
+        run: uv sync --locked
+
+      - *install_frontend
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright
+        run: npm run test:e2e

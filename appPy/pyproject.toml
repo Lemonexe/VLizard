@@ -35,8 +35,10 @@ python-preference = "only-managed"
 start = "python serve.py port=37137"
 dev = "python serve_dev.py port=37137 debug"
 prettier = "yapf -i -r src cli"
+prettier-check = "yapf --diff -r src cli"
 lint = "pylint src cli --disable=C"
 test = "pytest src"
+validate = "task prettier-check && task lint && task test"
 
 # pyproject.toml
 [tool.pytest.ini_options]
