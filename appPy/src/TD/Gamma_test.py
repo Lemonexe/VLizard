@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.optimize import least_squares
-from scipy.interpolate import UnivariateSpline
+from scipy.interpolate import PchipInterpolator, UnivariateSpline
 
 from src.fit.utils import const_param_wrappers
 from src.utils.io.echo import echo, ok_echo, err_echo, underline_echo
@@ -15,14 +15,14 @@ count_active_params = lambda const_param_names: len(model_param_names) - len(con
 is_virial_enabled = lambda const_param_names: any(x not in const_param_names for x in ['virB_1', 'virB_12', 'virB_2'])
 
 
-def phi_virial(V_m, x_1, B_1, B_12, B_2):
+def phi_virial(V_m, y_1, B_1, B_12, B_2):
     """
     Calculate binary mixture fugacity coefficient using the integrated first-order virial equation.
     The mixture is treated as a single pseudo-component with ideal-gas molar volume V_m [L/mol].
     Integrating (Z - 1) / p' from 0 to p gives ln(phi) = B_mix / V_m.
     """
-    x_2 = 1 - x_1
-    B_mix = x_1**2 * B_1 + 2*x_1*x_2*B_12 + x_2**2 * B_2
+    y_2 = 1 - y_1
+    B_mix = y_1**2 * B_1 + 2*y_1*y_2*B_12 + y_2**2 * B_2
     return np.exp(B_mix / V_m)
 
 
@@ -89,8 +89,7 @@ class Gamma_test(VLE):
         if self.virial_enabled: params = self.__optimize(params, self.const_param_names)
 
         self.nparams = dict(zip(model_param_names, params))
-        [virB_1, virB_12, virB_2, err_1, err_2] = params[5:]
-        self.delta_gamma_1, self.delta_gamma_2 = err_1, err_2
+        self.delta_gamma_1, self.delta_gamma_2 = params[-2:]
 
         # final results for report
         abs_tol_1 = cfg.gamma_abs_tol / 100
@@ -101,8 +100,16 @@ class Gamma_test(VLE):
         V_m_tab = V_m_spline(self.x_tab)
         T_spline = UnivariateSpline(self.x_1, self.T)
         T_tab = T_spline(self.x_tab)
-        self.K_tab_1, self.K_tab_2 = self.__K_model(self.x_tab, T_tab, V_m_tab, *params)
-        self.phi_tab = phi_virial(V_m_tab, self.x_tab, virB_1, virB_12, virB_2)
+
+        # Interpolate measured vapor compositions with the pure-component limits.
+        # Average replicate measurements for the interpolant, while fitting each one individually.
+        x_unique, groups, counts = np.unique(self.x_1, return_inverse=True, return_counts=True)
+        y_mean = np.bincount(groups, weights=self.y_1) / counts
+        y_interp = PchipInterpolator(np.r_[0, x_unique, 1], np.r_[0, y_mean, 1])
+        y_1_tab = y_interp(self.x_tab)
+
+        K_tab, self.phi_tab = self.__K_model(self.x_tab, y_1_tab, T_tab, V_m_tab, *params)
+        self.K_tab_1, self.K_tab_2 = K_tab
 
     def __optimize(self, params0, const_param_names):
         var_params0, wrapped_fun, merge_params = const_param_wrappers(self.__get_full_residual, params0,
@@ -144,24 +151,25 @@ class Gamma_test(VLE):
         Note that VLE() does not consider vapor phase non-ideality, so the VLE.gamma is considered to be experimental K.
         """
         K_M = np.vstack([self.gamma_1, self.gamma_2])  # serialize both dependent variables
-        raw_residuals = self.__K_model(self.x_1, self.T, self.V_m, *params) - K_M
+        K_cal, _ = self.__K_model(self.x_1, self.y_1, self.T, self.V_m, *params)
+        raw_residuals = K_cal - K_M
         return weigh_by_x(self.x_1, raw_residuals).flatten()
 
-    def __K_model(self, x_1, T, V_m, a_12, a_21, b_12, b_21, c_12, virB_1, virB_12, virB_2, err_1, err_2):
+    def __K_model(self, x_1, y_1, T, V_m, a_12, a_21, b_12, b_21, c_12, virB_1, virB_12, virB_2, err_1, err_2):
         """
-        Get K using NRTL model with error terms and virial equation for fugacity coefficients,
-        where K_i = gamma_i * phi_i_sat / phi
+        Return K_i = gamma_i * phi_i_sat / phi and the mixture fugacity coefficient phi.
+        The liquid composition x_1 enters the NRTL model, and the vapor composition y_1 enters the virial equation.
         """
         gamma_1, gamma_2 = NRTL_with_error(x_1, T, a_12, a_21, b_12, b_21, c_12, err_1, err_2)
 
-        phi = phi_virial(V_m, x_1, virB_1, virB_12, virB_2)
+        phi = phi_virial(V_m, y_1, virB_1, virB_12, virB_2)
         phi_1 = phi_virial(self.V_m_1, 1, virB_1, virB_12, virB_2)  # here only virB_1 is effective
         phi_2 = phi_virial(self.V_m_2, 0, virB_1, virB_12, virB_2)  # here only virB_2 is effective
 
         K_1 = gamma_1 * phi_1 / phi
         K_2 = gamma_2 * phi_2 / phi
 
-        return np.array([K_1, K_2])
+        return np.array([K_1, K_2]), phi
 
     def get_title(self):
         return f'γ test for {super().get_title()}'

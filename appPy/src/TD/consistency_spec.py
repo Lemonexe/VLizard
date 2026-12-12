@@ -85,26 +85,28 @@ def test_van_ness_with_persisted_fit():
 
 
 @pytest.mark.usefixtures('scientific_data')
-def test_gamma_virial_pressure_temperature_factor(mocker):
+def test_gamma_virial_tabulation(mocker):
 
     def fixed_virial_params(_self, params, fixed_names):
         if 'virB_1' not in fixed_names:
             params = params.copy()
-            params[5:8] = -0.01  # equal B values make B_mix independent of composition
+            params[5:8] = [-0.2, -0.4, -0.6]
         return params
 
     mocker.patch.object(Gamma_test, '_Gamma_test__optimize', fixed_virial_params)
     result = Gamma_test('MeOH', 'H2O', 'Kurihara1993', ['c_12'], c_12=None)
 
-    # At x_1 = 0.42, Kurihara reports p = 101.3 kPa and T = 348.07 K.
-    expected_phi = np.exp(-0.01 * 101.3 / (cst.R * 348.07))
-    assert result.phi_tab[42] == pytest.approx(expected_phi, abs=1e-6)
+    # At x_1 = 0.42, Kurihara reports y_1 = 0.746, p = 101.3 kPa and T = 348.07 K.
+    y_1, y_2 = 0.746, 1 - 0.746
+    B_mix = -0.2 * y_1**2 - 0.8*y_1*y_2 - 0.6 * y_2**2
+    expected_phi = np.exp(B_mix * 101.3 / (cst.R * 348.07))
+    # The tabulation uses a smooth fit of V_m through the measured points.
+    assert result.phi_tab[42] == pytest.approx(expected_phi, abs=3e-5)
+    assert result.K_tab_1[-1] == pytest.approx(1, abs=1e-12)
+    assert result.K_tab_2[0] == pytest.approx(1, abs=1e-12)
 
 
 @pytest.mark.usefixtures('scientific_data')
-@pytest.mark.xfail(strict=True,
-                   raises=AssertionError,
-                   reason='TODO: Gamma offset uses liquid composition for vapor-phase virial mixing')
 def test_gamma_virial_mixes_using_vapor_composition(mocker):
     virial = mocker.patch('src.TD.Gamma_test.phi_virial', wraps=phi_virial)
 

@@ -144,6 +144,10 @@ The mixture is modelled as a single pseudocomponent. Its three virial parameters
 ```math
     \ln \phi = \frac{B_\mathrm{mix}}{V_m} \approx \frac{B_\mathrm{mix} p}{RT}
 ```
+```math
+    B_\mathrm{mix} = y_1^2 B_1 + 2 y_1 y_2 B_{12} + y_2^2 B_2
+```
+The fit uses the measured vapor mole fractions $y_i$. The curves interpolate those measurements along the liquid composition axis and include the pure-component limits $y_1(0)=0$ and $y_1(1)=1$.
 
 Both residuals are respectively weighted by $x_1$, $x_2$, so that both $\Delta \gamma_1$ and $\Delta \gamma_2$ are biased towards the pure regions, and accurately reflect them.
 
