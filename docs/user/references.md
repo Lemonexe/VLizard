@@ -16,6 +16,11 @@ Following literature sources were used for creation of this software:
 - Demo VLE data
   - VLE data for EtOH–H2O: [Voutsas 2011](https://doi.org/10.1016/j.fluid.2011.06.009), [Kamihama 2012](https://dx.doi.org/10.1021/je2008704)
   - Antoine params for EtOH, H2O: [Aspen Plus v14.5](https://www.aspentech.com/products/engineering/aspen-plus)
+- Data used in automated scientific tests
+  - MeOH–H2O at 101.3 kPa (`Kurihara1993.tsv`): Kurihara, Nakamichi, and Kojima, *Journal of Chemical & Engineering Data* 38 (1993), 446–449, Table II. [Kurihara 1993](https://doi.org/10.1021/je00011a031)
+  - MeOH–H2O (`Bredig1927.tsv`): Bredig and Bayer, *Die Dampfdrücke des binären Systems Methylalkohol-Wasser*, *Zeitschrift für Physikalische Chemie* 130 (1927), 1–14. [Bredig 1927](https://digital.sciencehistory.org/works/uawgd9o)
+  - MeOH extended Antoine parameters (`AntoineExt.tsv`): [Aspen Plus v14.5](https://www.aspentech.com/products/engineering/aspen-plus)
+  - EtOH–H2O regression reuses the demo VLE datasets and vapor-pressure parameters listed above.
 
 \* _Note: the specific form of the equation adheres to [Aspen Plus](https://www.aspentech.com/products/engineering/aspen-plus) documentation_
 

@@ -1,6 +1,9 @@
 """Exercise the scientific and plotting dependencies together on known vapor data."""
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
+from src.fit.Fit_Vapor import Fit_Vapor
 from src.plot.Fit_Vapor_plot import Fit_Vapor_plot
 from src.TD.vapor_models.antoine import antoine_fun
 
@@ -19,12 +22,43 @@ def test_vapor_fitting_and_svg(fixed_names):
 
     assert fit.is_p_optimized
     assert fit.is_T_p_optimized
-    assert np.isfinite(fit.params_p).all()
-    assert np.isfinite(fit.params_T_p).all()
-    assert fit.RMS_p < fit.RMS0
-    assert fit.RMS_T_p < fit.RMS0
+    assert fit.RMS_p == pytest.approx(0, abs=1e-5)
+    assert fit.RMS_T_p == pytest.approx(0, abs=1e-5)
+    expected_pressures = antoine_fun(fit.T_tab, 14.5, -3500, -100)
+    np.testing.assert_allclose(fit.p_tab_p, expected_pressures, rtol=1e-5, atol=1e-6)
+    np.testing.assert_allclose(fit.p_tab_T_p, expected_pressures, rtol=1e-5, atol=1e-6)
     if fixed_names:
-        assert fit.nparams_p['C'] == initial_params[2]
-        assert fit.nparams_T_p['C'] == initial_params[2]
+        assert fit.nparams_p['C'] == pytest.approx(initial_params[2], abs=1e-12)
+        assert fit.nparams_T_p['C'] == pytest.approx(initial_params[2], abs=1e-12)
     assert '<svg' in fit.plot_p(mode='svg')
     assert '<svg' in fit.plot_T_p(mode='svg')
+
+
+@pytest.mark.xfail(strict=True, reason='TODO: vapor fit reports ODR iteration limit as success')
+def test_vapor_odr_iteration_limit(mocker):
+    temperatures = np.linspace(300, 370, 25)
+    initial_params = [14.5, -3500, -100]
+    pressures = antoine_fun(temperatures, *initial_params)
+    fit = Fit_Vapor('synthetic', 'Antoine', pressures, temperatures, initial_params)
+    stopreason = ['Iteration limit reached']
+    output = SimpleNamespace(beta=initial_params, info=4, stopreason=stopreason)
+    mocker.patch('src.fit.Fit_Vapor.ODR.run', return_value=output)
+
+    fit.optimize_T_p()
+
+    assert not fit.is_T_p_optimized
+    assert fit.nparams_T_p is None
+    assert fit.odr_messages == stopreason
+    assert fit.warnings
+
+
+@pytest.mark.xfail(strict=True,
+                   raises=ValueError,
+                   reason='TODO: pressure-only fit leaks a SciPy ValueError with too few observations')
+def test_vapor_pressure_fit_with_too_few_observations():
+    fit = Fit_Vapor('synthetic', 'Antoine', [25.0], [350.0], params0=None)
+
+    fit.optimize_p()
+
+    assert not fit.is_p_optimized
+    assert fit.warnings
