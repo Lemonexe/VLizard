@@ -1,44 +1,45 @@
-###
-GET http://127.0.0.1:37137/vapor
+@baseUrl = http://127.0.0.1:37137
+
+### List stored vapor-pressure models
+GET {{baseUrl}}/vapor
 Accept: application/json
 
-###
-GET http://127.0.0.1:37137/vapor/definitions
+### List available vapor-pressure model definitions
+GET {{baseUrl}}/vapor/definitions
 Accept: application/json
 
-###
-
-POST http://localhost:37137/vapor/analysis
+### Analyze methanol vapor pressure
+POST {{baseUrl}}/vapor/analysis
 Content-Type: application/json
 
-{"compound": "CHOL"}
+{"compound": "MeOH"}
 
-###
-# @no-log
-PUT http://localhost:37137/vapor
+### Calculate methanol saturation temperature at the specified pressure
+POST {{baseUrl}}/vapor/query
 Content-Type: application/json
 
-{"model_name": "Wagner", "compound": "WHAT", "T_min": 262, "T_max": 363, "nparams": {"A": -7.898313, "B": 1.997515, "C": -2.448405, "D": -1.880206, "T_c": 647.1081, "p_c": 22071.54985}}
-###
-# @no-log
-DELETE http://localhost:37137/vapor
+{"compound": "MeOH", "p": 101.3}
+
+### Calculate methanol vapor pressure at the specified temperature
+POST {{baseUrl}}/vapor/query
 Content-Type: application/json
 
-{"model_name": "Wagner", "compound": "WHAT"}
+{"compound": "MeOH", "T": 350}
 
-
-###
-# @no-log
-POST http://localhost:37137/vapor/query
+### Add a disposable copy of the methanol correlation
+PUT {{baseUrl}}/vapor
 Content-Type: application/json
 
-{"compound": "CHOL", "p": 98}
+{
+  "compound": "HttpExample",
+  "model_name": "AntoineExt",
+  "T_min": 175.47,
+  "T_max": 512.5,
+  "nparams": {"A": 75.81024472, "B": -6904.5, "C": 0, "D": 0, "E": -8.8622, "F": 7.47e-6, "G": 2}
+}
 
-###
-# @no-log
-POST http://localhost:37137/vapor/query
+### Cleanup - Delete the disposable vapor-pressure correlation
+DELETE {{baseUrl}}/vapor
 Content-Type: application/json
 
-{"compound": "CHOL", "T": 433}
-
-###
+{"compound": "HttpExample", "model_name": "AntoineExt"}

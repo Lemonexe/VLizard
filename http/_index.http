@@ -1,22 +1,43 @@
-###
-# @no-log
-GET http://127.0.0.1:37137/is_it_up
+@baseUrl = http://127.0.0.1:37137
+
+### Check backend health
+GET {{baseUrl}}/is_it_up
+
+### Get configuration
+GET {{baseUrl}}/config
 Accept: application/json
 
-###
-# @no-log
-GET http://127.0.0.1:37137/config/open_data_dir
-
-###
-# @no-log
-GET http://127.0.0.1:37137/config
-Accept: application/json
-
-###
-# @no-log
-PUT http://localhost:37137/config
+### Enable chart grid in the disposable backend
+PUT {{baseUrl}}/config
 Content-Type: application/json
 
-{"gamma_abs_tol": 4e-2}
+{"chart_grid": true}
 
-###
+### Setup 1 - Register the tracked methanol vapor-pressure correlation
+PUT {{baseUrl}}/vapor
+Content-Type: application/json
+
+{
+  "compound": "MeOH",
+  "model_name": "AntoineExt",
+  "T_min": 175.47,
+  "T_max": 512.5,
+  "nparams": {"A": 75.81024472, "B": -6904.5, "C": 0, "D": 0, "E": -8.8622, "F": 7.47e-6, "G": 2}
+}
+
+### Setup 2 - Load the tracked Kurihara methanol-water dataset
+POST {{baseUrl}}/vle
+Content-Type: application/json
+
+{
+  "compound1": "MeOH",
+  "compound2": "H2O",
+  "dataset": "Kurihara1993",
+  "p": [101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3, 101.3],
+  "T": [369.56, 362.72, 358.38, 357.76, 354.51, 352.45, 350.86, 350.58, 349.54, 348.07, 347.09, 346.38, 344.7, 343.83, 343.69, 343.11, 342.41, 340.89, 339.66, 338.46],
+  "x_1": [0.019, 0.077, 0.133, 0.14, 0.205, 0.26, 0.31, 0.32, 0.358, 0.42, 0.462, 0.501, 0.586, 0.638, 0.651, 0.679, 0.717, 0.803, 0.879, 0.951],
+  "y_1": [0.137, 0.368, 0.492, 0.508, 0.594, 0.647, 0.683, 0.69, 0.713, 0.746, 0.768, 0.787, 0.826, 0.848, 0.852, 0.864, 0.882, 0.922, 0.952, 0.981]
+}
+
+### Open the backend data directory (manual only)
+GET {{baseUrl}}/config/open_data_dir

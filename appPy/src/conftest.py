@@ -3,14 +3,16 @@ from shutil import copy, copytree
 
 import pytest
 
-from src.config import cfg
 from src.default_config import default_config_dict
-from src.utils.io import local_files
 
 
 @pytest.fixture
 def scientific_data(tmp_path, monkeypatch):
     """Use measured datasets and default criteria in an isolated data directory."""
+    # Import after pytest has isolated the storage paths used at startup.
+    from src.config import cfg  # pylint: disable=import-outside-toplevel
+    from src.utils.io import local_files  # pylint: disable=import-outside-toplevel
+
     app_dir = Path(__file__).resolve().parents[1]
     test_data = app_dir / 'data'
     seed_data = app_dir / 'seed_data'

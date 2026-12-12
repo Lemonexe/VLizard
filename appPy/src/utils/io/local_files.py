@@ -17,8 +17,11 @@ def get_documents_folder():
 
 
 # all file operations in whole project should use these paths as the source of truth
-documents_folder = get_documents_folder()
-app_folder_path = os.path.join(documents_folder, 'VLizard')
+app_dir_override = os.environ.get('VLIZARD_APP_DIR')
+if app_dir_override:
+    app_folder_path = os.path.abspath(os.path.expanduser(app_dir_override))
+else:
+    app_folder_path = os.path.join(get_documents_folder(), 'VLizard')
 data_folder_path = os.path.join(app_folder_path, 'data')
 config_path = os.path.join(app_folder_path, 'config.yaml')
 

@@ -1,55 +1,46 @@
-###
-GET http://localhost:37137/fit/vle
-Accept: application/json
+@baseUrl = http://127.0.0.1:37137
 
-###
-
-POST http://localhost:37137/fit/vle
-Content-Type: application/json
-
-{"compound1": "EtOH", "compound2": "H2O", "model_name": "vanLaar", "datasets":  ["Voutsas2011"],
-  "skip_optimization": false, "nparams0": {"A_12": 0.4, "A_21": 0.1}}
-
-###
-
-POST http://localhost:37137/fit/vle
-Content-Type: application/json
-
-{"compound1": "CHOL", "compound2": "CHF", "model_name": "NRTL", "datasets":  ["10kPa", "25kPa", "40kPa"],
-  "const_param_names": ["c_12"]}
-
-###
-# @no-log
-DELETE http://localhost:37137/fit/vle
-Content-Type: application/json
-
-{"compound1": "EtOH", "compound2": "H2O", "model_name": "vanLaar"}
-
-###
-# @no-log
-POST http://localhost:37137/fit/vapor
+### Fit NRTL to Kurihara and save the fit
+POST {{baseUrl}}/fit/vle
 Content-Type: application/json
 
 {
-  "compound": "CHF2",
-  "model_name": "Wagner",
-  "p_data": [9.98, 11.52, 14.39, 25.01, 25.95, 39.91, 40.05, 52.5, 60.41, 78.21, 89.63, 100.05],
-  "T_data": [363.95, 367.65, 373.55, 389.25, 390.25, 403.35, 403.55, 412.45, 417.15, 426.25, 431.25, 435.35],
-  "nparams0": {"A": -7.898313, "B": 1.997515, "C": -2.448405, "D": -1.880206, "T_c": 647, "p_c": 22071}
+  "compound1": "MeOH",
+  "compound2": "H2O",
+  "model_name": "NRTL",
+  "datasets": ["Kurihara1993"],
+  "const_param_names": ["c_12"]
 }
 
-###
+### List saved VLE fits
+GET {{baseUrl}}/fit/vle
+Accept: application/json
 
-POST http://localhost:37137/fit/vle/tabulate
+### Tabulate the saved NRTL fit at fixed pressure
+POST {{baseUrl}}/fit/vle/tabulate
 Content-Type: application/json
 
-{"compound1": "CHOL", "compound2": "CHF", "model_name": "NRTL", "p_spec":  33}
+{"compound1": "MeOH", "compound2": "H2O", "model_name": "NRTL", "p_spec": 101.3}
 
-###
-
-POST http://localhost:37137/fit/vle/tabulate
+### Tabulate the saved NRTL fit at fixed temperature
+POST {{baseUrl}}/fit/vle/tabulate
 Content-Type: application/json
 
-{"compound1": "CHOL", "compound2": "CHF", "model_name": "NRTL", "T_spec":  365}
+{"compound1": "MeOH", "compound2": "H2O", "model_name": "NRTL", "T_spec": 365}
 
-###
+### Fit simple Antoine to pressures calculated from the tracked MeOH correlation
+POST {{baseUrl}}/fit/vapor
+Content-Type: application/json
+
+{
+  "compound": "NewCompound",
+  "model_name": "Antoine",
+  "p_data": [48.35627, 60.17353, 74.31267, 91.1157, 110.95691, 134.24395, 161.41871, 192.95817],
+  "T_data": [320, 325, 330, 335, 340, 345, 350, 355]
+}
+
+### Cleanup - Delete the NRTL fit after tabulation and van Ness
+DELETE {{baseUrl}}/fit/vle
+Content-Type: application/json
+
+{"compound1": "MeOH", "compound2": "H2O", "model_name": "NRTL"}

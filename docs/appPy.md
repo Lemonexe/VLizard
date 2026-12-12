@@ -13,7 +13,7 @@ The server application can be built as a single executable binary using `pyinsta
 The binary is then packed together with the Electron app, running silently as its child process.
 See [Typescript frontend](appUI.md) for build process of the Electron app.
 
-Regardless of how do you run `appPy`, user data is always read from directors `~/Documents/VLizard`, analogically on Windows, Linux, macOS respectively. 
+By default, `appPy` stores its configuration and data in `Documents/VLizard` on Windows, Linux, and macOS. Set `VLIZARD_APP_DIR` before starting the backend to use a different directory for both `config.yaml` and `data/`.
 
 
 ## Setup
@@ -43,14 +43,14 @@ Run development server: `uv run task dev` _(has hot reload)_\
 Run built production server: `.\dist\VLizard_server.exe` or `./dist/VLizard_server`  
 Uses port 37137 by default.
 
-See [http/](../http) for API documentation (as IntelliJ http files).  
+See the [HTTP examples](../http/README.md) for running requests against a disposable backend.
 
 Endpoints assume valid systems and datasets, UI must take care of that.
 CRUD controllers operate on `.tsv` files, which store user input data.
 Analyses are run via `POST` endpoints, which return json and also persist it in `.json` files as cache.
 
 ## Development
-Unit tests: `uv run task test`\
+Run the unit and Flask endpoint tests with `uv run task test`. Pytest sets up a temporary backend directory before importing the application.\
 Pylint: `uv run task lint`\
 Prettier: `uv run task prettier`
 

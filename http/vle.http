@@ -1,33 +1,35 @@
-###
-GET http://127.0.0.1:37137/vle
+@baseUrl = http://127.0.0.1:37137
+
+### List VLE systems with their datasets
+GET {{baseUrl}}/vle
 Accept: application/json
 
-###
-GET http://127.0.0.1:37137/vle/definitions
+### List available activity-coefficient model definitions
+GET {{baseUrl}}/vle/definitions
 Accept: application/json
 
-###
-POST http://localhost:37137/vle/analysis
+### Analyze the Kurihara methanol-water dataset
+POST {{baseUrl}}/vle/analysis
 Content-Type: application/json
 
-{"compound1": "CHOL", "compound2": "CHF", "dataset": "10kPa"}
+{"compound1": "MeOH", "compound2": "H2O", "dataset": "Kurihara1993"}
 
-###
-# @no-log
-POST http://localhost:37137/vle
+### Add the first three Kurihara measurements as a disposable dataset
+POST {{baseUrl}}/vle
 Content-Type: application/json
 
 {
-  "compound1": "test1", "compound2": "test2", "dataset": "new",
-  "p": [77, 77.1, 76.95],
-  "T": [366, 355, 347],
-  "x_1": [0.44, 0.77, 0.2134],
-  "y_1": [0.61234567890, 0.77, 0.88]
+  "compound1": "MeOH",
+  "compound2": "H2O",
+  "dataset": "HttpExample",
+  "p": [101.3, 101.3, 101.3],
+  "T": [369.56, 362.72, 358.38],
+  "x_1": [0.019, 0.077, 0.133],
+  "y_1": [0.137, 0.368, 0.492]
 }
 
-###
-# @no-log
-DELETE http://localhost:37137/vle
+### Cleanup - Delete the disposable dataset
+DELETE {{baseUrl}}/vle
 Content-Type: application/json
 
-{"compound1": "test1", "compound2": "test2", "dataset": "new"}
+{"compound1": "MeOH", "compound2": "H2O", "dataset": "HttpExample"}
