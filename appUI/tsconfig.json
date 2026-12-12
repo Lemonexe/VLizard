@@ -23,6 +23,8 @@
   "include": [
     "src",
     "electron",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
     "vite.config.renderer.ts",
     "vite.config.main.ts",
     "vite.config.preload.ts"

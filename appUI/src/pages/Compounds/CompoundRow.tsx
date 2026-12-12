@@ -9,7 +9,7 @@ import { PerformAnalysisButton } from './buttons/PerformAnalysisButton.tsx';
 
 type CompoundRowProps = { model: VaporModel };
 export const CompoundRow: FC<CompoundRowProps> = ({ model: { compound, model_name } }) => (
-    <TableRow sx={{ '&:last-child td': { border: 0 } }}>
+    <TableRow data-testid={`compound-${compound}`} sx={{ '&:last-child td': { border: 0 } }}>
         <TableCell>{compound}</TableCell>
         <TableCell>{model_name}</TableCell>
         <TableCell>

@@ -209,7 +209,7 @@ export const UpsertDatasetDialog: FC<UpsertDatasetDialogProps> = ({
                 <Stack direction="row" sx={{ gap: 1, pb: 2 }}>
                     {headerComponents}
                 </Stack>
-                <Stack direction="row" sx={{ gap: 2 }}>
+                <Stack data-testid="vle-data-entry" direction="row" sx={{ gap: 2 }}>
                     <TableSpreadsheet
                         columnLabels={columnLabels}
                         data={data}

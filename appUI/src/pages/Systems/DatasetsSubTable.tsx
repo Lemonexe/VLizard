@@ -23,7 +23,7 @@ export const DatasetsSubTable: FC<DatasetsSubTableProps> = ({ compound1, compoun
         </TableHead>
         <TableBody>
             {datasets.map((dataset) => (
-                <TableRow key={dataset.name}>
+                <TableRow key={dataset.name} data-testid={`dataset-${compound1}-${compound2}-${dataset.name}`}>
                     <DenseTableCell>{dataset.name}</DenseTableCell>
                     <DenseTableCell>{dataset.x_1.length}</DenseTableCell>
                     <DenseTableCell>

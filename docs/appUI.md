@@ -27,6 +27,19 @@ Typecheck: `npm run tsc`
 ESLint: `npm run lint`  
 Prettier: `npm run prettier`
 
+### Browser end-to-end test
+
+Set up the [Python backend](appPy.md#setup) and install the appUI dependencies first. From `appUI`, install Chromium once and run the test.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+Run `npm run test:e2e:headed` to watch the test in a visible Chromium window.
+
+Playwright starts the Vite renderer on port 4173 and Flask on port 37138. The backend starts with an empty temporary `VLIZARD_APP_DIR`. The test adds the committed MeOH and H2O correlations and the Kurihara1993 dataset through the UI, runs Fredenslund and Gamma offset, and saves an NRTL fit. Playwright writes failure traces and screenshots to `appUI/test-results/`.
+
 ## Build
 1. Build the [python backend](appPy.md#build), then go back to `appUI` dir.
 2. Build Electron app installer: `npm run build`

@@ -196,7 +196,7 @@ export const UpsertCompoundDialog: FC<UpsertCompoundDialogProps> = ({ origCompou
                         )}
                         {antoineCError && <ErrorLabel title="For Antoine, min temp must be greater than -C" />}
                         {modelDef && (
-                            <Box sx={{ mt: 3 }}>
+                            <Box data-testid="vapor-model-parameters" sx={{ mt: 3 }}>
                                 <h4>
                                     Model parameters <ExpandHelpButton infoOpen={infoOpen} setInfoOpen={setInfoOpen} />
                                 </h4>

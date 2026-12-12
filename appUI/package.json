@@ -17,17 +17,20 @@
   "scripts": {
     "start": "npm run dev",
     "dev": "node electron/dev.js",
+    "dev:renderer": "vite --config vite.config.renderer.ts",
     "build": "npm run build:vite-main && npm run build:vite-renderer && npm run build:electron",
     "build:vite-main": "vite build --config vite.config.main.ts && vite build --config vite.config.preload.ts",
     "build:vite-renderer": "vite build --config vite.config.renderer.ts",
     "build:electron": "electron-builder",
     "build:electron-portable": "electron-builder --dir",
-    "validate": "npm run tsc && npm run prettier && npm run lint:fix && npm run test",
+    "validate": "npm run tsc && npm run prettier && npm run lint:fix && npm run test && npm run test:e2e",
     "tsc": "tsc",
     "prettier": "prettier --write \"src/**/*.{js,ts,mjs,cjs,jsx,tsx}\" \"electron/**/*.{js,ts,mjs,cjs,jsx,tsx}\"",
     "lint": "eslint src --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint src --fix --report-unused-disable-directives --max-warnings 0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "node e2e/run.mjs",
+    "test:e2e:headed": "npm run test:e2e -- --headed"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -44,9 +47,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
+    "@playwright/test": "^1.65.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/semver": "^7.8.0",
+    "@typescript/native-preview": "npm:typescript@^7.0.2",
     "@vitejs/plugin-react": "^6.1.2",
     "electron": "45.0.0",
     "electron-builder": "26.17.0",
@@ -58,7 +63,6 @@
     "prettier": "^3.9.10",
     "tree-kill": "^1.2.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "@typescript/native-preview": "npm:typescript@^7.0.2",
     "typescript-eslint": "^8.72.0",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"

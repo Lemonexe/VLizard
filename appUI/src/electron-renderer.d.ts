@@ -2,7 +2,7 @@ export {};
 
 declare global {
     interface Window {
-        electron: {
+        electron?: {
             getInstanceLock: () => Promise<boolean>;
         };
     }

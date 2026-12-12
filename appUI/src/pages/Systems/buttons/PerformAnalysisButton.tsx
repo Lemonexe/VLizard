@@ -11,7 +11,7 @@ export const PerformTDTestButton: FC<DatasetIdentifier> = (props) => {
     return (
         <>
             <Tooltip title="Perform analysis">
-                <IconButton children={<QueryStats />} onClick={() => setOpen(true)} />
+                <IconButton aria-label="Perform analysis" children={<QueryStats />} onClick={() => setOpen(true)} />
             </Tooltip>
             {open && <ChooseTDTestDialog open={open} handleClose={() => setOpen(false)} {...props} />}
         </>

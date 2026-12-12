@@ -5,7 +5,7 @@ export const useIsInstanceLocked = () => {
     const [isInstanceLocked, setIsInstanceLocked] = useState(true);
 
     useEffect(() => {
-        window.electron.getInstanceLock().then(setIsInstanceLocked);
+        void window.electron?.getInstanceLock().then(setIsInstanceLocked);
     }, []);
 
     return isInstanceLocked;

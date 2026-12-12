@@ -21,7 +21,7 @@ export const FitsSubTable: FC<FitsSubTableProps> = ({ fitsForSystem: { system_na
             fits.map((fit) => {
                 const modelDisplayName = findVLEModelByName(fit.model_name)?.display_name ?? fit.model_name;
                 return (
-                    <TableRow key={fit.model_name}>
+                    <TableRow key={fit.model_name} data-testid={`fit-${system_name}-${fit.model_name}`}>
                         <DenseTableCell>{modelDisplayName} model</DenseTableCell>
                         <DenseTableCell>
                             <PlotFittedModelButton compound1={comp1} compound2={comp2} fit={fit} />

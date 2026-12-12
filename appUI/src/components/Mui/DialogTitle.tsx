@@ -19,7 +19,7 @@ export const DialogTitleWithX: FC<DialogTitleProps> = ({ children, handleClose }
     <DialogTitle>
         <ConstrainedStack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
             <ConstrainedSpan>{children}</ConstrainedSpan>
-            <IconButton onClick={handleClose}>
+            <IconButton aria-label="Close dialog" onClick={handleClose}>
                 <Close color="action" />
             </IconButton>
         </ConstrainedStack>

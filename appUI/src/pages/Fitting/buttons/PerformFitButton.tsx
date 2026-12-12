@@ -16,7 +16,12 @@ export const PerformFitButton: FC<PerformFitButtonProps> = ({ compound1, compoun
         <>
             <Tooltip title={disabled ? 'Incomplete data' : 'Perform new model fitting'}>
                 <span>
-                    <IconButton children={<PostAdd />} onClick={() => setOpen(true)} disabled={disabled} />
+                    <IconButton
+                        aria-label="Perform new model fitting"
+                        children={<PostAdd />}
+                        onClick={() => setOpen(true)}
+                        disabled={disabled}
+                    />
                 </span>
             </Tooltip>
             {open && (

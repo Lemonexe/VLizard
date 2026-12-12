@@ -1,3 +1,3 @@
 import { PORT_NUMBER } from '../../../config.ts';
 
-export const hostName = `http://localhost:${PORT_NUMBER}`;
+export const hostName = import.meta.env.VITE_API_BASE_URL ?? `http://localhost:${PORT_NUMBER}`;
