@@ -17,14 +17,19 @@ def get_model_or_throw(model_name):
 
 
 def get_or_create_model_table(model_name):
-    """Open a model table from tsv and return it, or create new one for that model."""
+    """Return a vapor model table including its header, even for legacy headerless files."""
     table_path = get_table_path(model_name)
-    if not os.path.exists(table_path):
-        model = get_model_or_throw(model_name)
-        header_row = ['compound', 'T_min/K', 'T_max/K'] + model.param_labels
+    has_file = os.path.exists(table_path)
+    table = open_tsv(table_path) if has_file else []
+    base_header = ['compound', 'T_min/K', 'T_max/K']
+    if table and [cell.lower() for cell in table[0][:3]] == [cell.lower() for cell in base_header]:
+        return table
+
+    model = get_model_or_throw(model_name)
+    header_row = base_header + model.param_labels
+    if not has_file:
         save_matrix2tsv([header_row], table_path)
-        return []
-    return open_tsv(table_path)
+    return [header_row, *table]
 
 
 def get_preferred_vapor_model(compound):
@@ -51,7 +56,7 @@ def get_vapor_model_params(compound, model):
     table = get_or_create_model_table(model.name)
 
     # find all rows for given compound case-insensitive
-    matched_rows = [row for row in table if row[0].lower() == compound.lower()]
+    matched_rows = [row for row in table[1:] if row[0].lower() == compound.lower()]
 
     if len(matched_rows) == 0: return None
     if len(matched_rows) > 1:
@@ -97,7 +102,7 @@ def amend_model_table(model_name, compound, T_min, T_max, nparams):
         raise AppException(f'Expected {model.n_params} parameters for {model_name}, got {len(params)}!')
 
     # find all rows for given compound case-insensitive
-    matched_rows = [row for row in table if row[0].lower() == compound.lower()]
+    matched_rows = [row for row in table[1:] if row[0].lower() == compound.lower()]
 
     if len(matched_rows) == 0:
         new_row = [compound, T_min, T_max, *params]
@@ -127,7 +132,7 @@ def delete_compound(model_name, compound):
     model_name (str): name of model
     compound (str): compound name
     """
-    table = get_or_create_model_table(model_name)
-    table = [row for row in table if row[0].lower() != compound.lower()]
+    header, *rows = get_or_create_model_table(model_name)
+    remaining_rows = [row for row in rows if row[0].lower() != compound.lower()]
     table_path = get_table_path(model_name)
-    save_matrix2tsv(table, table_path)
+    save_matrix2tsv([header, *remaining_rows], table_path)

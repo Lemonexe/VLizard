@@ -52,7 +52,6 @@ def test_preferred_vapor_model(scientific_data):
     assert params == pytest.approx([75.81024472, -6904.5, 0, 0, -8.8622, 7.47e-6, 2])
 
 
-@pytest.mark.xfail(strict=True, reason='TODO: saving the first vapor correlation drops the table header')
 def test_first_compound_in_new_vapor_table(tmp_path, monkeypatch):
     monkeypatch.setattr(local_files, 'data_folder_path', tmp_path)
     ps_dir = tmp_path / 'ps'
@@ -64,7 +63,6 @@ def test_first_compound_in_new_vapor_table(tmp_path, monkeypatch):
     assert open_tsv(ps_dir / 'Antoine.tsv')[0][:3] == ['compound', 'T_min/K', 'T_max/K']
 
 
-@pytest.mark.xfail(strict=True, reason='TODO: compound listing skips the first row of legacy headerless tables')
 def test_first_compound_in_existing_headerless_table(tmp_path, monkeypatch):
     monkeypatch.setattr(local_files, 'data_folder_path', tmp_path)
     ps_dir = tmp_path / 'ps'
