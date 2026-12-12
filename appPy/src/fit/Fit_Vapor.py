@@ -52,6 +52,13 @@ class Fit_Vapor(Fit):
         """Optimize the model params, considering only error of dependent variable (p)."""
         var_params0, wrapped_fun, merge_params = const_param_wrappers(self.get_p_residuals, self.params0,
                                                                       self.const_param_names, self.model.param_names)
+        n_data_points = len(self.p_data)
+        n_free_params = len(var_params0)
+        if n_data_points < n_free_params:
+            self.warn(f'p-optimization needs at least {n_free_params} observations for the free parameters. '
+                      f'Received {n_data_points}.')
+            return
+
         result = least_squares(wrapped_fun, var_params0, method='lm')
         if result.status <= 0:
             self.warn(f'p-optimization failed! Status {result.status}: {result.message}')

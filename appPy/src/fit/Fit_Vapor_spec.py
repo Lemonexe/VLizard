@@ -51,16 +51,22 @@ def test_vapor_odr_iteration_limit(mocker):
     assert fit.warnings
 
 
-@pytest.mark.xfail(strict=True,
-                   raises=ValueError,
-                   reason='TODO: pressure-only fit leaks a SciPy ValueError with too few observations')
-def test_vapor_pressure_fit_with_too_few_observations():
-    fit = Fit_Vapor('synthetic', 'Antoine', [25.0], [350.0], params0=None)
+def test_vapor_pressure_fit_checks_observations_against_free_parameters():
+    temperatures = np.array([325.0, 360.0])
+    pressures = antoine_fun(temperatures, 14.5, -3500, -100)
+    fit = Fit_Vapor('synthetic', 'Antoine', pressures, temperatures, [14.4, -3450, -100])
 
     fit.optimize_p()
 
     assert not fit.is_p_optimized
-    assert fit.warnings
+    assert fit.nparams_p is None
+    assert any('at least 3 observations' in warning for warning in fit.warnings)
+
+    fit.const_param_names = ['C']
+    fit.optimize_p()
+
+    assert fit.is_p_optimized
+    assert fit.RMS_p == pytest.approx(0, abs=1e-5)
 
 
 @pytest.mark.xfail(strict=True, raises=TypeError, reason='TODO: vapor fit reporting assumes both optimizers succeeded')
