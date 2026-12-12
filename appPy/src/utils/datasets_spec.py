@@ -92,7 +92,6 @@ def test_upsert_dataset_sorts_rows_by_liquid_composition(tmp_path, monkeypatch):
     ('p/kPa\tT/K\tx1\ty1\textra', '100\t350\t0.5\t0.6\t0'),
     ('p/kPa\tT/K\tx1\ty1', '100\t350\t0.5'),
 ])
-@pytest.mark.xfail(strict=True, reason='TODO: dataset loader accepts the wrong number of columns')
 def test_vle_dataset_rejects_bad_column_count(tmp_path, monkeypatch, headers, row):
     monkeypatch.setattr(local_files, 'data_folder_path', tmp_path)
     system_path = tmp_path / 'VLE' / f'{compound1}-{compound2}'

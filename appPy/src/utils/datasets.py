@@ -89,9 +89,13 @@ def get_dataset_VLE_data(compound1, compound2, dataset):
     # first row is headers, rest is numerical data
     headers, *table = open_tsv(os.path.join(system_dir_path, filename))
 
-    for header, expected in zip(headers, expected_headers):
-        if header.strip().lower() != expected.lower():
-            msg = f'Unprocessable dataset {dataset} of system {compound1}-{compound2}! Table must have headers: {" ".join(expected_headers)}'
+    normalized_headers = [header.strip().lower() for header in headers]
+    if normalized_headers != [header.lower() for header in expected_headers]:
+        msg = f'Unprocessable dataset {dataset} of system {compound1}-{compound2}! Table must have headers: {" ".join(expected_headers)}'
+        raise AppException(msg)
+    for row_number, row in enumerate(table, start=2):
+        if len(row) != len(expected_headers):
+            msg = f'Unprocessable dataset {dataset} of system {compound1}-{compound2}! Row {row_number} must have {len(expected_headers)} columns.'
             raise AppException(msg)
 
     # transpose so that rows correspond to p/kPa, T/K, x1, y1
