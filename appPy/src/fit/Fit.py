@@ -54,4 +54,4 @@ class Fit(Result):
         for name in const_param_names:
             if name not in model.param_names:
                 raise AppException(f'{model.display_name} has parameters {", ".join(model.param_names)}, got {name}!')
-        return default + const_param_names
+        return list(dict.fromkeys(default + const_param_names))

@@ -3,7 +3,7 @@ import pytest
 
 from src.fit.Fit_VLE import Fit_VLE
 from src.fit.persist_fit import get_all_persisted_fits, get_persisted_fit, persist_fit
-from src.utils.io.yaml import save_yaml
+from src.utils.io.yaml import open_yaml, save_yaml
 
 
 @pytest.mark.usefixtures('scientific_data')
@@ -31,18 +31,15 @@ def test_fit_nrtl_across_two_pressures():
         np.testing.assert_allclose(tabulation.y_1 + tabulation.y_2, 1, atol=1e-12, rtol=0)
 
 
-@pytest.mark.usefixtures('scientific_data')
-@pytest.mark.xfail(strict=True, reason='TODO: UNIQUAC duplicates mandatory fixed parameter names in saved fits')
-def test_persist_uniquac_with_unique_fixed_names():
+def test_persist_uniquac_with_unique_fixed_names(scientific_data):
     names = ['q_1', 'q_2', 'r_1', 'r_2', 'b_12']
     fit = Fit_VLE('EtOH', 'H2O', 'UNIQUAC', ['Kamihama2012'], params0=None, const_param_names=names)
     persist_fit(fit)
 
-    saved = get_persisted_fit('EtOH', 'H2O', 'UNIQUAC')
+    saved = open_yaml(scientific_data / 'VLE' / 'EtOH-H2O' / 'analysis' / 'UNIQUAC.yaml')
     assert saved['input']['const_param_names'] == names
 
 
-@pytest.mark.xfail(strict=True, reason='TODO: legacy UNIQUAC fits can load duplicate fixed parameter names')
 def test_load_legacy_uniquac_fit_with_unique_fixed_names(scientific_data):
     analysis_dir = scientific_data / 'VLE' / 'EtOH-H2O' / 'analysis'
     analysis_dir.mkdir()

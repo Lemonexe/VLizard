@@ -18,12 +18,12 @@ def get_all_persisted_fits():
     payload = []
     for system_dir_name in system_dir_names:
         fits_per_system = []
-        analysis_dir_path = get_analysis_dir_path(*parse_system_dir_name(system_dir_name))
+        compounds = parse_system_dir_name(system_dir_name)
+        analysis_dir_path = get_analysis_dir_path(*compounds)
         if os.path.isdir(analysis_dir_path):
             for model_name in supported_model_names:
-                file_path = os.path.join(analysis_dir_path, get_yaml_filename(model_name))
-                if os.path.exists(file_path):
-                    fits_per_system.append(open_yaml(file_path))
+                fit = get_persisted_fit(*compounds, model_name)
+                if fit is not None: fits_per_system.append(fit)
         payload.append({'system_name': system_dir_name, 'fits': fits_per_system})
     return payload
 
@@ -31,8 +31,15 @@ def get_all_persisted_fits():
 def get_persisted_fit(compound1, compound2, model_name):
     """Return a specific persisted fit of VLE model."""
     file_path = os.path.join(get_analysis_dir_path(compound1, compound2), get_yaml_filename(model_name))
-    if not os.path.exists(file_path): return None
-    return open_yaml(file_path)
+    fit = open_yaml(file_path)
+    if fit is None: return None
+
+    # Older UNIQUAC fits could store mandatory fixed parameters twice.
+    fit_input = fit.get('input', {})
+    const_param_names = fit_input.get('const_param_names')
+    if isinstance(const_param_names, list):
+        fit_input['const_param_names'] = list(dict.fromkeys(const_param_names))
+    return fit
 
 
 def get_persisted_fit_with_model(compound1, compound2, model_name):
