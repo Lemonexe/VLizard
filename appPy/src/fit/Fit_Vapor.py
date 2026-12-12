@@ -111,16 +111,20 @@ class Fit_Vapor(Fit):
 
         echo(f'Temperature range: {self.T_min:.2f} - {self.T_max:.2f} K')
         echo('')
-
-        echo('Optimized parameters as intermediate & final value:')
-        for (name, p_p, p_T_p) in zip(self.model.param_names, self.params_p, self.params_T_p):
-            echo(f'  {name} = {p_p:7.4g} {p_T_p:9.4g}')
-
-        echo('')
         echo(f'Initial RMS = {self.RMS0:.3g}')
         echo(f'Initial AAD = {self.AAD0:.3g}')
-        echo(f'Final RMS   = {self.RMS_T_p:.3g}')
-        echo(f'Final AAD   = {self.AAD_T_p:.3g}')
+
+        for label, nparams, rms, aad in (
+            ('Pressure-only fit', self.nparams_p, self.RMS_p, self.AAD_p),
+            ('Orthogonal distance fit', self.nparams_T_p, self.RMS_T_p, self.AAD_T_p),
+        ):
+            if nparams is None: continue
+            echo('')
+            underline_echo(label)
+            for name, value in nparams.items():
+                echo(f'  {name} = {value:7.4g}')
+            echo(f'RMS = {rms:.3g}')
+            echo(f'AAD = {aad:.3g}')
 
     def get_title(self):
         return f'Regression of {self.model.display_name} on {self.compound}'

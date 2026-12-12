@@ -69,15 +69,24 @@ def test_vapor_pressure_fit_checks_observations_against_free_parameters():
     assert fit.RMS_p == pytest.approx(0, abs=1e-5)
 
 
-@pytest.mark.xfail(strict=True, raises=TypeError, reason='TODO: vapor fit reporting assumes both optimizers succeeded')
-def test_vapor_report_when_odr_failed(mocker, capsys):
+@pytest.mark.parametrize(('p_failed', 'odr_failed'), [(False, True), (True, False), (True, True)])
+def test_vapor_report_when_an_optimizer_failed(mocker, capsys, p_failed, odr_failed):
     temperatures = np.linspace(300, 370, 25)
     pressures = antoine_fun(temperatures, 14.5, -3500, -100)
     fit = Fit_Vapor('synthetic', 'Antoine', pressures, temperatures, params0=None)
+    if p_failed:
+        output = SimpleNamespace(status=-1, message='Least squares did not run')
+        mocker.patch('src.fit.Fit_Vapor.least_squares', return_value=output)
+    if odr_failed:
+        mocker.patch('src.fit.Fit_Vapor.ODR.run', side_effect=RuntimeError('ODR did not run'))
     fit.optimize_p()
-    mocker.patch('src.fit.Fit_Vapor.ODR.run', side_effect=RuntimeError('ODR did not run'))
     fit.optimize_T_p()
 
     fit.report()
 
-    assert 'ODR did not run' in capsys.readouterr().out
+    report = capsys.readouterr().out
+    assert 'Initial RMS' in report
+    assert ('Least squares did not run' in report) == p_failed
+    assert ('ODR did not run' in report) == odr_failed
+    assert ('Pressure-only fit' in report) == (not p_failed)
+    assert ('Orthogonal distance fit' in report) == (not odr_failed)
