@@ -34,7 +34,6 @@ def test_vapor_fitting_and_svg(fixed_names):
     assert '<svg' in fit.plot_T_p(mode='svg')
 
 
-@pytest.mark.xfail(strict=True, reason='TODO: vapor fit reports ODR iteration limit as success')
 def test_vapor_odr_iteration_limit(mocker):
     temperatures = np.linspace(300, 370, 25)
     initial_params = [14.5, -3500, -100]

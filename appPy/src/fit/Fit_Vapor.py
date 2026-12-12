@@ -37,7 +37,7 @@ class Fit_Vapor(Fit):
         self.RMS_p = self.AAD_p = self.RMS_T_p = self.AAD_T_p = None
         self.T_tab = self.p_tab_p = self.p_tab_T_p = None
         self.is_p_optimized = self.is_T_p_optimized = False
-        self.odr_messages = []  # scipy.ODR has an unusual output format, as array of messages, but no status
+        self.odr_messages = []
 
         # even for ODR, only p residuals are calculated for simplicity, so they may actually increase after ODR
         self.RMS0 = RMS(self.get_p_residuals(self.params0))
@@ -76,13 +76,20 @@ class Fit_Vapor(Fit):
         except Exception as e:  # pylint: disable=broad-exception-caught
             self.warn(f'T,p-optimization failed with error: {e}')
             return
+
+        stopreason = odr_result.stopreason
+        self.odr_messages = stopreason if isinstance(stopreason, list) else [stopreason]
+        # ODRPACK statuses 1–3 indicate convergence. Other statuses can still return parameters.
+        status = getattr(odr_result, 'info', None)
+        if status not in (1, 2, 3):
+            self.warn(f'T,p-optimization stopped without convergence (ODR status {status})')
+            return
+
         self.is_T_p_optimized = True
         self.params_T_p = merge_params(odr_result.beta)
         self.nparams_T_p = self.set_named_params(self.params_T_p)
         self.RMS_T_p = RMS(self.get_p_residuals(self.params_T_p))
         self.AAD_T_p = AAD(self.get_p_residuals(self.params_T_p))
-        self.odr_messages = odr_result.stopreason
-        self.odr_messages = self.odr_messages if isinstance(self.odr_messages, list) else [self.odr_messages]
 
     def tabulate(self):
         self.T_tab = np.linspace(self.T_min, self.T_max, cst.x_points_smooth_plot)
