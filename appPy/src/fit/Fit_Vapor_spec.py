@@ -61,3 +61,17 @@ def test_vapor_pressure_fit_with_too_few_observations():
 
     assert not fit.is_p_optimized
     assert fit.warnings
+
+
+@pytest.mark.xfail(strict=True, raises=TypeError, reason='TODO: vapor fit reporting assumes both optimizers succeeded')
+def test_vapor_report_when_odr_failed(mocker, capsys):
+    temperatures = np.linspace(300, 370, 25)
+    pressures = antoine_fun(temperatures, 14.5, -3500, -100)
+    fit = Fit_Vapor('synthetic', 'Antoine', pressures, temperatures, params0=None)
+    fit.optimize_p()
+    mocker.patch('src.fit.Fit_Vapor.ODR.run', side_effect=RuntimeError('ODR did not run'))
+    fit.optimize_T_p()
+
+    fit.report()
+
+    assert 'ODR did not run' in capsys.readouterr().out
