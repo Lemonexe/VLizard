@@ -140,9 +140,9 @@ A modified NRTL equation is used, which includes the error, or "offset" paramete
 Where $\gamma_{i,N}$ is the NRTL model activity coefficient for pure component $i$.
 
 Additionally, vapor phase equation of state is modelled using a 1st order virial equation.
-Mixture is modelled as a single pseudocomponent, with fugacity coefficient $\phi$ calculated via three parameters:
+The mixture is modelled as a single pseudocomponent. Its three virial parameters describe the two pure components and their cross interaction. The fugacity coefficient $\phi$ uses the ideal-gas molar volume $V_m \approx RT/p$.
 ```math
-    \ln \phi = V_m (x_1^2 B_1 + 2 x_1 x_2 B_{12} + x_2^2 B_2)
+    \ln \phi = \frac{B_\mathrm{mix}}{V_m} \approx \frac{B_\mathrm{mix} p}{RT}
 ```
 
 Both residuals are respectively weighted by $x_1$, $x_2$, so that both $\Delta \gamma_1$ and $\Delta \gamma_2$ are biased towards the pure regions, and accurately reflect them.

@@ -85,7 +85,6 @@ def test_van_ness_with_persisted_fit():
 
 
 @pytest.mark.usefixtures('scientific_data')
-@pytest.mark.xfail(strict=True, reason='TODO: Gamma offset uses p*T/R in the virial exponent instead of p/(R*T)')
 def test_gamma_virial_pressure_temperature_factor(mocker):
 
     def fixed_virial_params(_self, params, fixed_names):

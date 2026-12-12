@@ -18,13 +18,12 @@ is_virial_enabled = lambda const_param_names: any(x not in const_param_names for
 def phi_virial(V_m, x_1, B_1, B_12, B_2):
     """
     Calculate binary mixture fugacity coefficient using the integrated first-order virial equation.
-    This treats the gas phase mixture as a single pseudo-component.
-    Fugacity coefficient is calculated as integral of (z-1/p')dp' from 0 to p,
-    where z = 1 + B/V_m.
+    The mixture is treated as a single pseudo-component with ideal-gas molar volume V_m [L/mol].
+    Integrating (Z - 1) / p' from 0 to p gives ln(phi) = B_mix / V_m.
     """
     x_2 = 1 - x_1
     B_mix = x_1**2 * B_1 + 2*x_1*x_2*B_12 + x_2**2 * B_2
-    return np.exp(B_mix * V_m)
+    return np.exp(B_mix / V_m)
 
 
 def NRTL_with_error(x_1, T, a_12, a_21, b_12, b_21, c_12, err_1, err_2):
@@ -80,7 +79,7 @@ class Gamma_test(VLE):
         if 'b_12' in self.const_param_names: params0[model_param_names.index('b_12')] = 0
         if 'b_21' in self.const_param_names: params0[model_param_names.index('b_21')] = 0
 
-        self.V_m = self.p / cst.R * self.T  # p / cst.R * T (ideal gas approximation to avoid transcendental equation)
+        self.V_m = cst.R * self.T / self.p  # ideal-gas molar volume [L/mol]
         V_m_spline = UnivariateSpline(self.x_1, self.V_m)
         self.V_m_1, self.V_m_2 = V_m_spline(1), V_m_spline(0)
 
